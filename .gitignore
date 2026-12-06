@@ -1,0 +1,7 @@
+node_modules/
+dist/
+resume-render/
+review-assets/
+.idea/
+.DS_Store
+*.log

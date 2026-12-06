@@ -1,0 +1,20 @@
+:root {
+  --color-background: #f7f7f5;
+  --color-surface: #ffffff;
+  --color-ink: #101114;
+  --color-muted: #555a66;
+  --color-border: #e4e4e7;
+  --color-accent: #2563eb;
+  --color-accent-soft: #e8edff;
+  --color-signal-mint: #94d4c0;
+  --color-danger: #b42318;
+  --font-heading: "Archivo", Arial, sans-serif;
+  --font-body: "Space Grotesk", Arial, sans-serif;
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 24px;
+  --space-lg: 32px;
+  --space-xl: 48px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+}

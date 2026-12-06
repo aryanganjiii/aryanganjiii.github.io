@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#F7F7F5"/>
+  <circle cx="1000" cy="315" r="250" fill="#E8EDFF"/>
+  <circle cx="1000" cy="315" r="171" stroke="#576FE6" stroke-width="2"/>
+  <circle cx="1000" cy="315" r="120" stroke="#94D4C0" stroke-width="2"/>
+  <circle cx="1000" cy="315" r="73" fill="#111318"/>
+  <circle cx="1000" cy="315" r="38" fill="#657AEC"/>
+  <circle cx="850" cy="206" r="8" fill="#94D4C0"/>
+  <circle cx="1116" cy="398" r="8" fill="#657AEC"/>
+  <text x="88" y="235" fill="#101114" font-family="Arial, sans-serif" font-size="24" letter-spacing="4">ARIAN GANJI</text>
+  <text x="88" y="318" fill="#101114" font-family="Arial, sans-serif" font-size="58" font-weight="700">AI Experience Designer</text>
+  <text x="88" y="389" fill="#101114" font-family="Arial, sans-serif" font-size="58" font-weight="700">&amp; Senior AI Engineer</text>
+  <text x="88" y="462" fill="#555A66" font-family="Arial, sans-serif" font-size="24">I design intelligent experiences and engineer them into reality.</text>
+</svg>
