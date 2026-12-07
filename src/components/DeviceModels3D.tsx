@@ -2,6 +2,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import * as THREE from "three";
 import type { ProductScreen } from "../data";
+import { preloadImage } from "../utils/imagePreload";
 
 function createRoundedShape(width: number, height: number, radius: number) {
   const shape = new THREE.Shape();
@@ -132,15 +133,12 @@ function useScreenTexture(src: string, screenAspect: number) {
   useEffect(() => {
     let active = true;
     let loadedTexture: THREE.Texture | null = null;
-    const loader = new THREE.TextureLoader();
 
-    loader.load(
-      src,
-      (texture) => {
-        if (!active) {
-          texture.dispose();
-          return;
-        }
+    preloadImage(src)
+      .then((img) => {
+        if (!active) return;
+
+        const texture = new THREE.Texture(img);
         loadedTexture = texture;
         texture.colorSpace = THREE.SRGBColorSpace;
         texture.anisotropy = Math.min(gl.capabilities.getMaxAnisotropy(), 8);
@@ -149,9 +147,8 @@ function useScreenTexture(src: string, screenAspect: number) {
         texture.wrapS = THREE.ClampToEdgeWrapping;
         texture.wrapT = THREE.ClampToEdgeWrapping;
 
-        const img = texture.image as { width?: number; height?: number } | undefined;
-        const imgW = img?.width ?? 1;
-        const imgH = img?.height ?? 1;
+        const imgW = img.naturalWidth || img.width || 1;
+        const imgH = img.naturalHeight || img.height || 1;
         const imgAspect = imgW / imgH;
 
         let visibleRatioY = 1;
@@ -172,12 +169,10 @@ function useScreenTexture(src: string, screenAspect: number) {
 
         texture.needsUpdate = true;
         setState({ texture, visibleRatioY });
-      },
-      undefined,
-      () => {
+      })
+      .catch(() => {
         if (active) setState({ texture: null, visibleRatioY: 1 });
-      },
-    );
+      });
 
     return () => {
       active = false;

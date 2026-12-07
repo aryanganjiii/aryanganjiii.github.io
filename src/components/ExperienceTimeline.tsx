@@ -22,7 +22,10 @@ export function ExperienceTimeline({ compact = false }: { compact?: boolean }) {
                     src={mark.src}
                     alt={`${mark.alt} logo`}
                     title={mark.alt}
+                    width={46}
+                    height={46}
                     loading="lazy"
+                    decoding="async"
                   />
                 ))}
               </div>

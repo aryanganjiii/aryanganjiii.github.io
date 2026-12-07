@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type { ProductScreen, Project } from "../data";
+import { warmImages } from "../utils/imagePreload";
 
 const DeviceShowcase3D = lazy(() =>
   import("./DeviceShowcase3D").then((module) => ({ default: module.DeviceShowcase3D })),
@@ -19,12 +20,15 @@ function DeviceShowcaseFallback({
   desktopScreen,
   mobileScreens,
   reversed,
+  eager = false,
 }: {
   layout: "macbook-iphone" | "dual-iphone";
   desktopScreen?: ProductScreen;
   mobileScreens: ProductScreen[];
   reversed?: boolean;
+  eager?: boolean;
 }) {
+  const imgLoading = eager ? "eager" : "lazy";
   if (layout === "macbook-iphone" && desktopScreen) {
     const phone = mobileScreens[0];
     return (
@@ -33,7 +37,7 @@ function DeviceShowcaseFallback({
           <div className="css-macbook__lid">
             <div className="css-macbook__notch" aria-hidden="true" />
             <div className="css-macbook__screen">
-              <img src={desktopScreen.src} alt={desktopScreen.label} loading="lazy" />
+              <img src={desktopScreen.src} alt={desktopScreen.label} loading={imgLoading} decoding="async" />
             </div>
           </div>
           <div className="css-macbook__base" aria-hidden="true">
@@ -44,7 +48,7 @@ function DeviceShowcaseFallback({
           <div className={`css-iphone css-iphone--floating ${phone.theme === "dark" ? "is-dark" : ""}`}>
             {!phone.hasBuiltInStatusBar && <span className="css-iphone__island" aria-hidden="true" />}
             <div className="css-iphone__screen">
-              <img src={phone.src} alt={phone.label} loading="lazy" />
+              <img src={phone.src} alt={phone.label} loading={imgLoading} decoding="async" />
             </div>
           </div>
         )}
@@ -63,7 +67,7 @@ function DeviceShowcaseFallback({
         >
           {!screen.hasBuiltInStatusBar && <span className="css-iphone__island" aria-hidden="true" />}
           <div className="css-iphone__screen">
-            <img src={screen.src} alt={screen.label} loading="lazy" />
+            <img src={screen.src} alt={screen.label} loading={imgLoading} decoding="async" />
           </div>
         </div>
       ))}
@@ -131,20 +135,20 @@ export function DeviceShowcase({
 
     const initialRect = node.getBoundingClientRect();
     const vh = window.innerHeight || 900;
-    if (initialRect.top < vh + 260 && initialRect.bottom > -260) {
+    if (initialRect.top < vh + 650 && initialRect.bottom > -650) {
       setNearView(true);
     }
-    if (initialRect.top < vh + 80 && initialRect.bottom > -80) {
+    if (initialRect.top < vh + 120 && initialRect.bottom > -120) {
       setInView(true);
     }
 
     const mountObserver = new IntersectionObserver(
       ([entry]) => setNearView(entry.isIntersecting),
-      { rootMargin: "260px 0px", threshold: 0 },
+      { rootMargin: "650px 0px", threshold: 0 },
     );
     const frameObserver = new IntersectionObserver(
       ([entry]) => setInView(entry.isIntersecting),
-      { rootMargin: "80px 0px", threshold: 0.02 },
+      { rootMargin: "120px 0px", threshold: 0.02 },
     );
 
     mountObserver.observe(node);
@@ -171,6 +175,14 @@ export function DeviceShowcase({
     };
   }, []);
 
+  useEffect(() => {
+    if (!nearView) return;
+    const urls = [desktopScreen?.src, ...mobileScreens.map((s) => s.src)].filter(
+      (src): src is string => Boolean(src),
+    );
+    warmImages(urls);
+  }, [desktopScreen, mobileScreens, nearView]);
+
   if (showcase.layout === "orbit") {
     return null;
   }
@@ -181,6 +193,7 @@ export function DeviceShowcase({
       desktopScreen={desktopScreen}
       mobileScreens={mobileScreens}
       reversed={reversed}
+      eager={nearView}
     />
   );
 

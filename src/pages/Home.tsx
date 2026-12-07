@@ -1,4 +1,6 @@
-import { profile, projects } from "../data";
+import { useEffect } from "react";
+import { experience, profile, projects } from "../data";
+import { warmImages } from "../utils/imagePreload";
 import { ArtisticPortrait } from "../components/ArtisticPortrait";
 import { ExperienceTimeline } from "../components/ExperienceTimeline";
 import { HeroStudio } from "../components/HeroStudio";
@@ -17,6 +19,46 @@ const method = [
 ];
 
 export function Home() {
+  useEffect(() => {
+    const idleWarm = () => {
+      const urls: string[] = ["/assets/arian-ganji-portrait-cutout.webp"];
+      for (const item of experience.slice(0, 3)) {
+        for (const mark of item.marks ?? []) {
+          urls.push(mark.src);
+        }
+      }
+      for (const project of projects) {
+        const { defaultDesktopId, defaultMobileIds, screens } = project.showcase;
+        const primaryIds = new Set<string>([
+          ...(defaultDesktopId ? [defaultDesktopId] : []),
+          ...(defaultMobileIds ?? []),
+        ]);
+        for (const screen of screens) {
+          if (primaryIds.has(screen.id)) urls.push(screen.src);
+        }
+      }
+      warmImages(urls);
+
+      // On desktop with motion enabled, pre-warm the 3D showcase chunk after initial paint
+      const narrow = window.matchMedia("(max-width: 640px)").matches;
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!narrow && !reduced) {
+        void import("../components/DeviceShowcase3D");
+      }
+    };
+
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof win.requestIdleCallback === "function") {
+      const id = win.requestIdleCallback(idleWarm, { timeout: 900 });
+      return () => win.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(idleWarm, 220);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   return (
     <SiteLayout active="Work">
       <main id="top">

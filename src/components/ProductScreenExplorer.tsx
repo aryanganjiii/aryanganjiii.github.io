@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { ProductScreen, Project } from "../data";
+import { warmImages } from "../utils/imagePreload";
 import { DeviceShowcase } from "./DeviceShowcase";
 import { CloseIcon } from "./Icons";
 
@@ -20,6 +21,7 @@ export function ProductScreenExplorer({ project }: { project: Project }) {
     setActiveDesktopId(showcase.defaultDesktopId ?? desktopList[0]?.id);
     setActiveMobileId(showcase.defaultMobileIds?.[0] ?? mobileList[0]?.id);
     setLightboxScreen(null);
+    warmImages(showcase.screens.map((item) => item.src));
   }, [project.slug]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -109,7 +111,7 @@ export function ProductScreenExplorer({ project }: { project: Project }) {
             aria-label={`Inspect ${screen.label} full screen`}
           >
             <div className={`screen-gallery__thumb screen-gallery__thumb--${screen.theme ?? "light"}`}>
-              <img src={screen.src} alt={screen.label} loading="lazy" />
+              <img src={screen.src} alt={screen.label} loading="lazy" decoding="async" />
               <span className="screen-gallery__badge">
                 {screen.device === "macbook" ? "MacBook · Web" : "iPhone · Mobile"}
               </span>
@@ -148,7 +150,7 @@ export function ProductScreenExplorer({ project }: { project: Project }) {
               </button>
             </div>
             <div className={`screen-lightbox__body screen-lightbox__body--${lightboxScreen.device}`}>
-              <img src={lightboxScreen.src} alt={lightboxScreen.label} />
+              <img src={lightboxScreen.src} alt={lightboxScreen.label} decoding="async" />
             </div>
             <p className="screen-lightbox__caption">{lightboxScreen.caption}</p>
           </div>

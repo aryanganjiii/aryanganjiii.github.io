@@ -45,7 +45,10 @@ export function ResumePage() {
                             src={mark.src}
                             alt={`${mark.alt} logo`}
                             title={mark.alt}
+                            width={42}
+                            height={42}
                             loading="lazy"
+                            decoding="async"
                           />
                         ))}
                       </div>
